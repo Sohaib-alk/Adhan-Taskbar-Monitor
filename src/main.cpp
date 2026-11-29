@@ -23,6 +23,8 @@ enum MenuId : UINT {
     ID_LANG_AR,
     ID_LANG_EN,
     ID_TOGGLE_12H,
+    ID_PRE_ADHAN_YELLOW,
+    ID_IQAMAH_RED,
     ID_WIDGET_BACKGROUND,
     ID_AUTOSTART,
     ID_CHECK_UPDATES,
@@ -46,6 +48,8 @@ UINT g_taskbarCreatedMsg = 0;
 bool g_lightTaskbar = false;
 bool g_lightApps = false;
 bool g_widgetBackground = false;
+bool g_preAdhanYellow = true;
+bool g_iqamahRed = true;
 bool g_dialogOpen = false;
 
 LocationConfig g_loc;
@@ -123,11 +127,14 @@ void UpdateDisplay() {
     }
     if (widget::Alive()) {
         CountdownState st = prayer::ComputeCountdown(g_loc, g_mc, g_ma, g_iq, g_lang, g_use12Hour);
-        int redAlpha = 0;
-        if (st.isIqamah) {
-            redAlpha = g_lightTaskbar ? 115 : 140;
-        } else if (st.remainingSeconds <= 5 * 60) {
-            redAlpha = (st.remainingSeconds % 2 == 0) ? (g_lightTaskbar ? 115 : 140) : 0;
+        COLORREF boxColor = 0;
+        int boxAlpha = 0;
+        if (st.isIqamah && g_iqamahRed) {
+            boxColor = RGB(220, 38, 38);
+            boxAlpha = g_lightTaskbar ? 115 : 140;
+        } else if (!st.isIqamah && g_preAdhanYellow && st.remainingSeconds <= 5 * 60) {
+            boxColor = RGB(234, 179, 8);
+            boxAlpha = g_lightTaskbar ? 120 : 140;
         }
         std::wstring tip = st.tooltipText;
         if (g_updateInfo.available) {
@@ -135,7 +142,7 @@ void UpdateDisplay() {
                 ? (L"\n\nUpdate available: " + g_updateInfo.version)
                 : (L"\n\nيتوفر تحديث جديد: " + g_updateInfo.version);
         }
-        widget::SetDisplay(st.isIqamah ? kIconIqamah : kIconClock, st.labelText, st.timeText, false, redAlpha, tip);
+        widget::SetDisplay(st.isIqamah ? kIconIqamah : kIconClock, st.labelText, st.timeText, false, boxColor, boxAlpha, tip);
         if (!widget::Reposition()) {
             widget::Destroy();
         }
@@ -356,6 +363,10 @@ void ShowMenu() {
 
     AppendMenuW(m, MF_STRING | (g_use12Hour ? MF_CHECKED : 0), ID_TOGGLE_12H,
                 en ? L"12-hour format (AM/PM)" : L"تنسيق 12 ساعة (ص/م)");
+    AppendMenuW(m, MF_STRING | (g_preAdhanYellow ? MF_CHECKED : 0), ID_PRE_ADHAN_YELLOW,
+                en ? L"Yellow highlight 5 min before Adhan" : L"تنبيه أصفر قبل الأذان بـ 5 دقائق");
+    AppendMenuW(m, MF_STRING | (g_iqamahRed ? MF_CHECKED : 0), ID_IQAMAH_RED,
+                en ? L"Red highlight during Iqamah" : L"تنبيه أحمر أثناء الإقامة");
     AppendMenuW(m, MF_STRING | (g_widgetBackground ? MF_CHECKED : 0), ID_WIDGET_BACKGROUND,
                 en ? L"Background behind taskbar text" : L"خلفية خلف النص (للشريط الشفاف)");
     AppendMenuW(m, MF_STRING | (AutostartEnabled() ? MF_CHECKED : 0), ID_AUTOSTART,
@@ -379,7 +390,17 @@ void ShowMenu() {
             break;
         case ID_CHECK_UPDATES:
             updater::CheckAsync(g_hwnd, WM_UPDATE_RESULT, L"HxH-3mk/Adhan-Taskbar-Monitor",
-                                kSettingsKey, 1, 1, 0, 3, true);
+                                kSettingsKey, 1, 2, 0, 3, true);
+            break;
+        case ID_PRE_ADHAN_YELLOW:
+            g_preAdhanYellow = !g_preAdhanYellow;
+            SaveBoolSetting(L"PreAdhanYellow", g_preAdhanYellow);
+            UpdateDisplay();
+            break;
+        case ID_IQAMAH_RED:
+            g_iqamahRed = !g_iqamahRed;
+            SaveBoolSetting(L"IqamahRed", g_iqamahRed);
+            UpdateDisplay();
             break;
         case ID_EDIT_LOCATION:
             g_dialogOpen = true;
@@ -478,7 +499,7 @@ LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             if (wp == TIMER_TICK) UpdateDisplay();
             else if (wp == TIMER_UPDATE_CHECK) {
                 updater::CheckAsync(g_hwnd, WM_UPDATE_RESULT, L"HxH-3mk/Adhan-Taskbar-Monitor",
-                                    kSettingsKey, 1, 1, 0, 3, false);
+                                    kSettingsKey, 1, 2, 0, 3, false);
             }
             return 0;
         case WM_POWERBROADCAST:
@@ -552,6 +573,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmdLine, int) {
     g_ma = prayer::LoadManualAdhan();
     g_iq = prayer::LoadIqamah();
     g_widgetBackground = LoadBoolSetting(L"WidgetBackground", false);
+    g_preAdhanYellow = LoadBoolSetting(L"PreAdhanYellow", true);
+    g_iqamahRed = LoadBoolSetting(L"IqamahRed", true);
     widget::SetBackground(g_widgetBackground);
 
     if (!LoadBoolSetting(L"LocationConfigured", false)) {
@@ -564,7 +587,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmdLine, int) {
     SetTimer(g_hwnd, TIMER_TICK, 1000, nullptr);
     SetTimer(g_hwnd, TIMER_UPDATE_CHECK, 24 * 60 * 60 * 1000, nullptr);
     updater::CheckAsync(g_hwnd, WM_UPDATE_RESULT, L"HxH-3mk/Adhan-Taskbar-Monitor",
-                        kSettingsKey, 1, 1, 0, 3, false);
+                        kSettingsKey, 1, 2, 0, 3, false);
 
     MSG m;
     while (GetMessageW(&m, nullptr, 0, 0) > 0) {

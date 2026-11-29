@@ -35,7 +35,8 @@ wchar_t g_iconGlyph = 0xE823;
 std::wstring g_label;
 std::wstring g_timeText;
 bool g_accent = false;
-int g_redBoxAlpha = 0;
+COLORREF g_boxColor = 0;
+int g_boxAlpha = 0;
 std::wstring g_tipText;
 std::vector<std::unique_ptr<BarInstance>> g_bars;
 
@@ -264,7 +265,7 @@ void PaintBar(BarInstance& b) {
             }
     };
     if (g_background) roundRect(px(4), px(6), g_light ? Rgb{ 243, 243, 243 } : Rgb{ 32, 32, 32 }, 240);
-    if (g_redBoxAlpha > 0) roundRect(px(4), px(6), Rgb{ 220, 38, 38 }, g_redBoxAlpha);
+    if (g_boxAlpha > 0) roundRect(px(4), px(6), Rgb{ GetRValue(g_boxColor), GetGValue(g_boxColor), GetBValue(g_boxColor) }, g_boxAlpha);
     if (b.hover) roundRect(px(4), px(4), g_light ? Rgb{ 0, 0, 0 } : Rgb{ 255, 255, 255 }, g_light ? 20 : 26);
 
     int x = px(8);
@@ -571,14 +572,15 @@ RECT ScreenRect(HWND widgetWnd) {
 }
 
 void SetDisplay(wchar_t iconGlyph, const std::wstring& label, const std::wstring& timeText,
-                bool accent, int redBoxAlpha, const std::wstring& tooltip) {
+                bool accent, COLORREF boxColor, int boxAlpha, const std::wstring& tooltip) {
     bool visualChanged = (iconGlyph != g_iconGlyph || label != g_label || timeText != g_timeText ||
-                          accent != g_accent || redBoxAlpha != g_redBoxAlpha);
+                          accent != g_accent || boxColor != g_boxColor || boxAlpha != g_boxAlpha);
     g_iconGlyph = iconGlyph;
     g_label = label;
     g_timeText = timeText;
     g_accent = accent;
-    g_redBoxAlpha = redBoxAlpha;
+    g_boxColor = boxColor;
+    g_boxAlpha = boxAlpha;
 
     if (tooltip != g_tipText) {
         g_tipText = tooltip;
