@@ -389,7 +389,7 @@ void ShowMenu() {
             }
             break;
         case ID_CHECK_UPDATES:
-            updater::CheckAsync(g_hwnd, WM_UPDATE_RESULT, L"Sohaib-alk/Adhan-Taskbar-Monitor",
+            updater::CheckAsync(g_hwnd, WM_UPDATE_RESULT, L"ksa402/Adhan-Taskbar-Monitor",
                                 kSettingsKey, 1, 2, 1, 3, true);
             break;
         case ID_PRE_ADHAN_YELLOW:
@@ -498,7 +498,7 @@ LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         case WM_TIMER:
             if (wp == TIMER_TICK) UpdateDisplay();
             else if (wp == TIMER_UPDATE_CHECK) {
-                updater::CheckAsync(g_hwnd, WM_UPDATE_RESULT, L"Sohaib-alk/Adhan-Taskbar-Monitor",
+                updater::CheckAsync(g_hwnd, WM_UPDATE_RESULT, L"ksa402/Adhan-Taskbar-Monitor",
                                     kSettingsKey, 1, 2, 1, 3, false);
             }
             return 0;
@@ -586,7 +586,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmdLine, int) {
     UpdateDisplay();
     SetTimer(g_hwnd, TIMER_TICK, 1000, nullptr);
     SetTimer(g_hwnd, TIMER_UPDATE_CHECK, 24 * 60 * 60 * 1000, nullptr);
-    updater::CheckAsync(g_hwnd, WM_UPDATE_RESULT, L"Sohaib-alk/Adhan-Taskbar-Monitor",
+    updater::CheckAsync(g_hwnd, WM_UPDATE_RESULT, L"ksa402/Adhan-Taskbar-Monitor",
                         kSettingsKey, 1, 2, 1, 3, false);
 
     MSG m;
