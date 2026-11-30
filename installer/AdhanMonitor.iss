@@ -43,7 +43,7 @@ Name: "{autoprograms}\Adhan Taskbar Monitor"; Filename: "{app}\AdhanMonitor.exe"
 
 [Run]
 Filename: "{app}\AdhanMonitor.exe"; Description: "Start Adhan Taskbar Monitor now"; Flags: nowait postinstall skipifsilent
-Filename: "https://buymeacoffee.com/hxh3mk"; Description: "Enjoying Adhan Taskbar Monitor? Support on Buy Me a Coffee"; Flags: shellexec postinstall unchecked skipifsilent nowait runasoriginaluser
+Filename: "https://buymeacoffee.com/ksa402"; Description: "Enjoying Adhan Taskbar Monitor? Support on Buy Me a Coffee"; Flags: shellexec postinstall unchecked skipifsilent nowait runasoriginaluser
 
 [UninstallRun]
 Filename: "{app}\AdhanMonitor.exe"; Parameters: "--quit"; Flags: runhidden waituntilterminated; RunOnceId: "QuitApp"
