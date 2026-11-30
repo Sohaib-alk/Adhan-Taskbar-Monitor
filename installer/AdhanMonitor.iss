@@ -1,4 +1,4 @@
-; Inno Setup script for Adhan Taskbar Monitor (https://jrsoftware.org/isinfo.php).
+﻿; Inno Setup script for Adhan Taskbar Monitor (https://jrsoftware.org/isinfo.php).
 ; Per-user install by default: no administrator rights needed, installs to %LOCALAPPDATA%\Programs.
 ; Setup also offers "Install for all users" (Program Files, needs administrator rights).
 
