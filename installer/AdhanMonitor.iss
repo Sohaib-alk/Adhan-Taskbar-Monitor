@@ -3,7 +3,7 @@
 ; Setup also offers "Install for all users" (Program Files, needs administrator rights).
 
 #ifndef AppVersion
-  #define AppVersion "1.2.0"
+  #define AppVersion "1.2.1"
 #endif
 #define Root ".."
 
@@ -12,8 +12,8 @@ AppId={{A7D3E1C0-5B24-4D9A-8F31-9E2C4A1B7D01}
 AppName=Adhan Taskbar Monitor
 AppVersion={#AppVersion}
 AppVerName=Adhan Taskbar Monitor {#AppVersion}
-AppPublisher=HxH-3mk
-AppPublisherURL=https://github.com/HxH-3mk/Adhan-Taskbar-Monitor
+AppPublisher=Sohaib-alk
+AppPublisherURL=https://github.com/Sohaib-alk/Adhan-Taskbar-Monitor
 DefaultDirName={autopf}\Adhan Taskbar Monitor
 DisableProgramGroupPage=yes
 DisableDirPage=auto
