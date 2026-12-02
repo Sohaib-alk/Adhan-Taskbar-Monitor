@@ -3,7 +3,7 @@
 ; Setup also offers "Install for all users" (Program Files, needs administrator rights).
 
 #ifndef AppVersion
-  #define AppVersion "1.2.1"
+  #define AppVersion "1.2.2"
 #endif
 #define Root ".."
 
@@ -127,9 +127,11 @@ begin
   if CurStep = ssPostInstall then
   begin
     if WizardIsTaskSelected('autostart') then
-      RegWriteStringValue(HKCU, RunKey, 'AdhanTaskbarMonitor', InstalledRunValue())
-    else
-      RemoveOwnAutostart();
+    begin
+      RegWriteStringValue(HKCU, RunKey, 'AdhanTaskbarMonitor', InstalledRunValue());
+      RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run', 'AdhanTaskbarMonitor');
+      RegWriteDWordValue(HKCU, 'Software\AdhanTaskbarMonitor', 'AutostartWanted', 1);
+    end;
   end;
 end;
 
