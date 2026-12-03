@@ -147,6 +147,29 @@ void SetAutostart(bool on) {
     RegCloseKey(k);
 }
 
+// Something else can delete our Run entry while the app is running: an installer that recreates the whole
+// Run key, or a cleanup tool. Put it back, so the app still starts with Windows next time. Only the user's
+// own choice in our menu (AutostartWanted) turns it off; a block set in Task Manager is left alone.
+void KeepAutostartEntry() {
+    static ULONGLONG last = 0;
+    ULONGLONG now = GetTickCount64();
+    if (last && now - last < 60000) return;
+    last = now;
+    if (!LoadBoolSetting(L"AutostartWanted", true)) return;
+    wchar_t buf[MAX_PATH * 2]{};
+    DWORD sz = sizeof(buf);
+    if (RegGetValueW(HKEY_CURRENT_USER, kRunKey, kRunValue, RRF_RT_REG_SZ, nullptr, buf, &sz) == ERROR_SUCCESS) {
+        std::wstring val(buf);
+        if (val.size() >= 2 && val.front() == L'"' && val.back() == L'"') val = val.substr(1, val.size() - 2);
+        if (_wcsicmp(val.c_str(), ExePath().c_str()) == 0) return;
+    }
+    HKEY k = nullptr;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, kRunKey, 0, nullptr, 0, KEY_SET_VALUE, nullptr, &k, nullptr) != ERROR_SUCCESS) return;
+    std::wstring v = L"\"" + ExePath() + L"\"";
+    RegSetValueExW(k, kRunValue, 0, REG_SZ, reinterpret_cast<const BYTE*>(v.c_str()), static_cast<DWORD>((v.size() + 1) * sizeof(wchar_t)));
+    RegCloseKey(k);
+}
+
 void UpdateDisplay() {
     if (!widget::Alive()) {
         widget::Create(g_inst, g_hwnd, WM_WIDGET_CLICK, g_lightTaskbar);
@@ -416,7 +439,7 @@ void ShowMenu() {
             break;
         case ID_CHECK_UPDATES:
             updater::CheckAsync(g_hwnd, WM_UPDATE_RESULT, L"ksa402/Adhan-Taskbar-Monitor",
-                                kSettingsKey, 1, 2, 2, 3, true);
+                                kSettingsKey, 1, 2, 3, 3, true);
             break;
         case ID_PRE_ADHAN_YELLOW:
             g_preAdhanYellow = !g_preAdhanYellow;
@@ -522,10 +545,10 @@ LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             }
             return 0;
         case WM_TIMER:
-            if (wp == TIMER_TICK) UpdateDisplay();
+            if (wp == TIMER_TICK) { UpdateDisplay(); KeepAutostartEntry(); }
             else if (wp == TIMER_UPDATE_CHECK) {
                 updater::CheckAsync(g_hwnd, WM_UPDATE_RESULT, L"ksa402/Adhan-Taskbar-Monitor",
-                                    kSettingsKey, 1, 2, 2, 3, false);
+                                    kSettingsKey, 1, 2, 3, 3, false);
             }
             return 0;
         case WM_POWERBROADCAST:
@@ -612,7 +635,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmdLine, int) {
     SetTimer(g_hwnd, TIMER_TICK, 1000, nullptr);
     SetTimer(g_hwnd, TIMER_UPDATE_CHECK, 24 * 60 * 60 * 1000, nullptr);
     updater::CheckAsync(g_hwnd, WM_UPDATE_RESULT, L"ksa402/Adhan-Taskbar-Monitor",
-                        kSettingsKey, 1, 2, 2, 3, false);
+                        kSettingsKey, 1, 2, 3, 3, false);
 
     MSG m;
     while (GetMessageW(&m, nullptr, 0, 0) > 0) {
